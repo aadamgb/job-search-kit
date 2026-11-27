@@ -1,0 +1,26 @@
+# career-ops is cloned separately (see README) and holds your personal data
+career-ops/
+
+# Job tracker data (your jobs, CVs and letters)
+job_tracker/jobs.db
+job_tracker/files/
+
+# Per-company CV folders: only the templates are shared
+CV/*/
+!CV/templates/
+
+# Photos, PDFs and LaTeX build files
+*.jpg
+*.jpeg
+*.png
+*.pdf
+*.aux
+*.log
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.out
+
+# Python
+__pycache__/
+*.pyc

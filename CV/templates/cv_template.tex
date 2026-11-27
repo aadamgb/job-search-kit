@@ -1,0 +1,140 @@
+%-------------------------------------------------------------------------------
+% Tailored CV — {{COMPANY}}
+% Role: {{ROLE}} ({{LOCATION}})
+% Created from templates/cv_template.tex by make_application.py — tailor the
+% Profile, Core Competencies and bullet order to the job description in jd.md.
+% Build:  latexmk -pdf {{CV_FILE}}.tex
+%-------------------------------------------------------------------------------
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[a4paper,top=0.9cm,bottom=0.9cm,left=1.3cm,right=1.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[scaled=0.92]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{tabularx}
+\usepackage{fontawesome5}
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{accent}{RGB}{0,72,186}
+\definecolor{linkc}{RGB}{50,110,220}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+
+% --- Section headings: blue caps with a rule underneath ----------------------
+\titleformat{\section}{\color{accent}\large\bfseries\scshape}{}{0pt}{}[\vspace{-6pt}{\color{accent!40}\rule{\linewidth}{0.6pt}}]
+\titlespacing*{\section}{0pt}{5pt}{3pt}
+
+% --- Bullet lists ------------------------------------------------------------
+\setlist[itemize]{leftmargin=1.3em,itemsep=0pt,topsep=1pt,parsep=0pt,partopsep=0pt,label=\textbullet}
+
+% --- Helpers -----------------------------------------------------------------
+\newcommand{\lnk}[2]{\href{#1}{\color{linkc}#2}}
+
+% \entry{Organisation}{Dates}{Role / subtitle}{Location}
+\newcommand{\entry}[4]{%
+  \begin{tabularx}{\linewidth}{@{}X r@{}}
+    \textbf{#1} & #2 \\
+    \textit{#3} & \small #4
+  \end{tabularx}\vspace{-3pt}}
+
+% \job{Position}{Dates}{Company}{Location}  -- position emphasised over company
+\newcommand{\job}[4]{%
+  \begin{tabularx}{\linewidth}{@{}X r@{}}
+    \textbf{#1} & #2 \\
+    #3 & \small #4
+  \end{tabularx}\vspace{-3pt}}
+
+\newcommand{\gap}{\vspace{3pt}}
+
+% Publications section: on for space/aerospace/defence roles, off otherwise.
+% make_application.py sets this from the job's field; change it by hand if needed.
+\newif\ifpublications
+{{PUBLICATIONS}}
+
+%===============================================================================
+\begin{document}
+
+%--- Header --------------------------------------------------------------------
+% Put your photo next to this kit as photo.jpg (or remove the minipage below).
+\begin{minipage}[c]{3.0cm}
+  \includegraphics[width=2.8cm]{../../photo.jpg}
+\end{minipage}%
+\begin{minipage}[c]{\dimexpr\linewidth-3.0cm\relax}
+  \centering
+  {\color{accent}\Huge\bfseries Your Name}\\[3pt]
+  {\large Your Title -- Your Specialisation}\\[4pt]
+  \small
+  \faPhone*\ +00 000 000 000 \enspace$|$\enspace
+  \faEnvelope\ \href{mailto:you@example.com}{you@example.com} \enspace$|$\enspace
+  \faLinkedin\ \lnk{https://www.linkedin.com/in/your-profile/}{LinkedIn}\\[2pt]
+  \faPassport\ Your nationality \enspace$|$\enspace
+  \faCar\ Driving licence \enspace$|$\enspace
+  \faGlobe\ Open to relocation
+\end{minipage}
+\vspace{-4pt}
+
+%--- Profile -------------------------------------------------------------------
+\section{Profile}
+Two or three sentences: who you are, your strongest experience, and what you are looking for. Tailored per job by the agent.
+
+%--- Core competencies (one line each) -----------------------------------------
+\section{Core Competencies}
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+  \textbf{Area 1} & Skill, skill, skill \\
+  \textbf{Area 2} & Skill, skill, skill \\
+  \textbf{Software} & Python, \dots \\
+  \textbf{Languages} & Language (native) \enspace$|$\enspace English (C1)
+\end{tabularx}
+
+%--- Experience (newest first) -------------------------------------------------
+\section{Work Experience}
+
+\job{Job Title}{Jan. 2024 -- Present}
+    {Company}{City, Country}
+\begin{itemize}
+  \item What you did, with a concrete result.
+  \item Another achievement.
+\end{itemize}
+\gap
+
+\job{Previous Job Title}{Jan. 2022 -- Dec. 2023}
+    {Company}{City, Country}
+\begin{itemize}
+  \item What you did, with a concrete result.
+\end{itemize}
+
+%--- Projects ------------------------------------------------------------------
+\section{Projects}
+
+\entry{\lnk{https://example.com}{Project Name}}{2023}
+      {Your role}{City, Country}
+\begin{itemize}
+  \item What you built or achieved.
+\end{itemize}
+
+%--- Education -----------------------------------------------------------------
+\section{Education}
+
+\entry{M.Sc. Your Degree}{Sep. 2022 -- Jun. 2024}
+      {University -- Grade: ...}{City, Country}
+\begin{itemize}
+  \item Relevant courses. \lnk{https://example.com}{Thesis}
+\end{itemize}
+\gap
+\entry{B.Sc. Your Degree}{Sep. 2018 -- Jun. 2022}
+      {University -- Grade: ...}{City, Country}
+
+\ifpublications
+%--- Publications --------------------------------------------------------------
+\section{Publications}
+\small
+Author, A., \textbf{You, Y.} (2024). Paper title. \textit{Venue}. \lnk{https://doi.org/}{DOI}
+\normalsize
+\fi
+
+\end{document}

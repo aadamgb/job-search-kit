@@ -1,0 +1,72 @@
+%-------------------------------------------------------------------------------
+% Cover letter — {{COMPANY}}
+% Role: {{ROLE}} ({{LOCATION}})
+% Created from templates/cover_letter_template.tex by make_application.py.
+% Build:  latexmk -pdf {{LETTER_FILE}}.tex
+%-------------------------------------------------------------------------------
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[a4paper,top=1.6cm,bottom=1.6cm,left=2.0cm,right=2.0cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[scaled=0.92]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{xcolor}
+\usepackage{fontawesome5}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{accent}{RGB}{0,72,186}
+\definecolor{linkc}{RGB}{50,110,220}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{7pt}
+\linespread{1.08}
+\newcommand{\lnk}[2]{\href{#1}{\color{linkc}#2}}
+% Question headings for the letter sections
+\newcommand{\q}[1]{\vspace{2pt}{\color{accent}\bfseries #1}\par\vspace{-4pt}}
+
+\begin{document}
+
+%--- Header (matches the CV) ---------------------------------------------------
+\begin{center}
+  {\color{accent}\huge\bfseries Your Name}\\[4pt]
+  \small
+  \faPhone*\ +00 000 000 000 \enspace$|$\enspace
+  \faEnvelope\ \href{mailto:you@example.com}{you@example.com} \enspace$|$\enspace
+  \faLinkedin\ \lnk{https://www.linkedin.com/in/your-profile/}{LinkedIn} \enspace$|$\enspace
+  \faGithub\ \lnk{https://github.com/your-user}{GitHub}
+\end{center}
+{\color{accent!40}\rule{\linewidth}{0.6pt}}
+
+\begin{minipage}[t]{0.6\linewidth}
+  {{COMPANY_TEX}}\\
+  {{LOCATION_TEX}}
+\end{minipage}%
+\begin{minipage}[t]{0.4\linewidth}
+  \raggedleft Your City, {{DATE}}
+\end{minipage}
+
+\vspace{6pt}
+{\color{accent}\bfseries Application: {{ROLE_TEX}}}
+
+Dear Hiring Team,
+
+% 1. Hook: why this role / company, in their own words from the job description.
+TODO
+
+% 2. Strongest proof for the role's core requirement (education + most relevant experience).
+TODO
+
+% 3. Second proof: testing / field campaigns / embedded / operations, as relevant.
+TODO
+
+% 4. Honest gap + what you want to learn there.
+TODO
+
+I am available from [date] and ready to relocate. I would be glad to discuss how I can contribute to your team.
+
+Kind regards,
+
+\textbf{Your Name}
+
+\end{document}

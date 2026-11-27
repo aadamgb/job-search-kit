@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Job Tracker</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">◆</span>
+      <div>
+        <h1>Job Tracker</h1>
+        <p class="sub">Ranked by fit and monthly savings</p>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="Sections">
+      <a href="#jobs" data-tab="jobs">Jobs <span class="badge" data-count="jobs"></span></a>
+      <a href="#applied" data-tab="applied">Applied <span class="badge" data-count="applied"></span></a>
+      <a href="#interview" data-tab="interview">Interview <span class="badge" data-count="interview"></span></a>
+      <a href="#offer" data-tab="offer">Offer <span class="badge" data-count="offer"></span></a>
+      <a href="#rejected" data-tab="rejected">Rejected <span class="badge" data-count="rejected"></span></a>
+    </nav>
+    <button id="add-btn" class="btn primary">+ Add job</button>
+  </header>
+
+  <main>
+    <!-- ================= JOBS ================= -->
+    <section id="view-jobs" class="view">
+      <div class="stats" id="stats"></div>
+      <div class="filters">
+        <input id="f-search" type="search" placeholder="Search company, role, notes…">
+        <select id="f-country"><option value="">All countries</option></select>
+        <select id="f-field"><option value="">All fields</option></select>
+        <select id="f-status"><option value="">All statuses</option></select>
+        <label class="range"><span>Min score <b id="f-score-val">0</b></span>
+          <input id="f-score" type="range" min="0" max="5" step="0.1" value="0"></label>
+        <label class="range"><span>Min savings <b id="f-savings-val">0 €</b></span>
+          <input id="f-savings" type="range" min="0" max="6000" step="100" value="0"></label>
+        <label class="check"><input id="f-starred" type="checkbox"> ★ Starred only</label>
+        <label class="check"><input id="f-hide-closed" type="checkbox" checked> Hide discarded</label>
+        <button id="f-reset" class="btn ghost">Reset</button>
+      </div>
+      <p class="count" id="count"></p>
+      <div class="table-wrap">
+        <table id="jobs">
+          <thead><tr>
+            <th data-sort="starred" class="star-col" title="Sort by starred">★</th><th data-sort="score">Score</th><th data-sort="company">Company</th><th data-sort="position">Position</th>
+            <th data-sort="country">Location</th><th data-sort="field">Field</th><th data-sort="savings_eur">Savings / mo</th>
+            <th data-sort="deadline">Deadline</th><th data-sort="status">Status</th><th>Notes</th><th></th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+        <p class="empty" id="empty" hidden>No jobs match these filters.</p>
+      </div>
+    </section>
+
+    <!-- ================= OTHER TABS ================= -->
+    <section id="view-applied" class="view" hidden>
+      <div class="view-head"><h2>Applied</h2><p>Applications sent and waiting for an answer. Move them on when you hear back.</p></div>
+      <div class="cards" id="applied-list"></div>
+    </section>
+    <section id="view-interview" class="view" hidden>
+      <div class="view-head"><h2>Interview</h2><p>Interview rounds and what to prepare for each company.</p></div>
+      <div class="cards" id="interview-list"></div>
+    </section>
+    <section id="view-offer" class="view" hidden>
+      <div class="view-head"><h2>Offers</h2><p>What each company offers: money, start date, vacation and bonuses.</p></div>
+      <div id="offer-compare"></div>
+      <div class="cards" id="offer-list"></div>
+    </section>
+    <section id="view-rejected" class="view" hidden>
+      <div class="view-head"><h2>Rejected</h2><p>Processes you didn't pass, with the stage and any feedback to learn from.</p></div>
+      <div class="table-wrap"><table id="rejected-table">
+        <thead><tr><th>Company</th><th>Position</th><th>Stage reached</th><th>Date</th><th>Feedback / lessons</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table><p class="empty" id="rejected-empty" hidden>Nothing here. Good.</p></div>
+    </section>
+  </main>
+
+  <!-- ================= DIALOGS ================= -->
+  <dialog id="editor">
+    <form id="job-form" method="dialog">
+      <h2 id="editor-title">Add job</h2>
+      <div class="grid">
+        <label>Company*<input name="company" required></label>
+        <label>Position*<input name="position" required></label>
+        <label>Country<input name="country" list="countries"></label>
+        <label>City<input name="city"></label>
+        <label>Field<input name="field" list="fields"></label>
+        <label>Job link<input name="url" type="url" placeholder="https://…"></label>
+        <label>Score (0–5)<input name="score" type="number" min="0" max="5" step="0.1"></label>
+        <label>Est. savings / month (€)<input name="savings_eur" type="number" step="50"></label>
+        <label>Deadline<input name="deadline" type="date"></label>
+        <label>Status<select name="status"></select></label>
+        <label class="wide">Notes<textarea name="notes" rows="3"></textarea></label>
+        <label class="wide">Job requirements (pasted job description, used for the ATS check)<textarea name="jd_text" rows="5"></textarea></label>
+        <label class="wide">Report path<input name="report" placeholder="career-ops/reports/…"></label>
+      </div>
+      <p class="form-error" id="form-error"></p>
+      <div class="actions">
+        <button type="button" class="btn ghost" data-close>Cancel</button>
+        <button type="submit" class="btn primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="viewer" class="wide-dialog">
+    <div class="viewer-head">
+      <strong id="viewer-title"></strong>
+      <div>
+        <a id="viewer-open" class="btn ghost" target="_blank" rel="noopener">Open in new tab</a>
+        <button class="btn ghost" data-close>Close</button>
+      </div>
+    </div>
+    <div id="viewer-body"></div>
+  </dialog>
+
+  <dialog id="jd-dialog">
+    <form id="jd-form" method="dialog">
+      <h2>Job requirements</h2>
+      <p class="muted">Paste the job description. The ATS check compares it with your tailored CV.</p>
+      <textarea name="jd_text" rows="16"></textarea>
+      <p class="form-error" id="jd-error"></p>
+      <div class="actions">
+        <button type="button" class="btn ghost" data-close>Cancel</button>
+        <button type="submit" class="btn primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="reject-dialog">
+    <form id="reject-form" method="dialog">
+      <h2>Mark as rejected</h2>
+      <div class="grid">
+        <label class="wide">Stage reached
+          <select name="rejected_stage">
+            <option>Application (CV screening)</option>
+            <option>Online test / assessment</option>
+            <option>First interview</option>
+            <option>Technical interview</option>
+            <option>Final interview</option>
+            <option>Offer declined / withdrawn</option>
+          </select>
+        </label>
+        <label class="wide">Feedback or lessons (optional)<textarea name="feedback" rows="4"></textarea></label>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn ghost" data-close>Cancel</button>
+        <button type="submit" class="btn danger">Mark rejected</button>
+      </div>
+    </form>
+  </dialog>
+
+  <input type="file" id="file-input" hidden accept=".pdf,.html,.htm,.md,.txt,.docx,.png,.jpg,.jpeg">
+  <datalist id="countries"></datalist>
+  <datalist id="fields"></datalist>
+  <script src="app.js"></script>
+</body>
+</html>
