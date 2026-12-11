@@ -327,7 +327,76 @@ function docsRow(j) {
   return `<div class="chips">${docs.map(docChip).join("")}${jd}${report}${!docs.length && !report && !jd ? '<span class="muted small">No documents attached</span>' : ""}</div>`;
 }
 
+// ============================================================ APPLIED: activity chart
+const isoDay = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+// 0 = none, then 1 · 2–3 · 4–5 · 6+ applications on a day
+const activityLevel = (n) => (n >= 6 ? 4 : n >= 4 ? 3 : n >= 2 ? 2 : n >= 1 ? 1 : 0);
+
+function renderActivity() {
+  // Every job that was ever sent counts, also the ones that moved on to Interview, Offer or Rejected.
+  const sent = S.jobs.filter((j) => j.applied_date);
+  const byDay = new Map();
+  for (const j of sent) {
+    if (!byDay.has(j.applied_date)) byDay.set(j.applied_date, []);
+    byDay.get(j.applied_date).push(j.company);
+  }
+
+  // Grid: weeks as columns (Monday first), the last 26 weeks or since the first application if earlier.
+  const today = midnight();
+  const monday = (d) => addDays(d, -((d.getDay() + 6) % 7));
+  const earliest = sent.reduce((m, j) => (j.applied_date < m ? j.applied_date : m), isoDay(today));
+  let start = monday(addDays(today, -25 * 7));
+  const first = monday(new Date(earliest + "T00:00:00"));
+  if (first < start) start = first;
+  const weeks = Math.round((monday(today) - start) / (7 * 86400000)) + 1;
+
+  let cells = "", months = "", lastMonth = -1;
+  for (let w = 0; w < weeks; w++) {
+    const weekStart = addDays(start, w * 7);
+    if (weekStart.getMonth() !== lastMonth) {
+      lastMonth = weekStart.getMonth();
+      // Skip a label on the first column when the next column already starts a new month (labels would overlap).
+      const squeezed = w === 0 && addDays(weekStart, 7).getMonth() !== lastMonth;
+      if (!squeezed) months += `<span style="grid-column:${w + 1}">${weekStart.toLocaleDateString("en-GB", { month: "short" })}</span>`;
+    }
+    for (let d = 0; d < 7; d++) {
+      const day = addDays(weekStart, d);
+      const pos = `grid-column:${w + 1};grid-row:${d + 1}`;
+      if (day > today) { cells += `<span class="day future" style="${pos}"></span>`; continue; }
+      const iso = isoDay(day);
+      const names = byDay.get(iso) || [];
+      const label = `${names.length || "No"} application${names.length === 1 ? "" : "s"} on ${day.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" })}`;
+      const tip = names.length ? `${label}\n${names.join(", ")}` : label;
+      cells += `<span class="day l${activityLevel(names.length)}${iso === isoDay(today) ? " today" : ""}" style="${pos}" title="${esc(tip)}" aria-label="${esc(label)}"></span>`;
+    }
+  }
+
+  // Stats row
+  const last30 = sent.filter((j) => -daysUntil(j.applied_date) < 30).length;
+  const best = [...byDay.entries()].sort((a, b) => b[1].length - a[1].length || b[0].localeCompare(a[0]))[0];
+  const interviews = sent.filter((j) => ["Interview", "Offer"].includes(j.status)).length;
+  const answered = sent.filter((j) => ["Interview", "Offer", "Rejected"].includes(j.status)).length;
+  $("#applied-stats").innerHTML = `
+    <div class="stat"><div class="label">Applications sent</div><div class="value">${sent.length}</div><div class="hint">on ${byDay.size} different day${byDay.size === 1 ? "" : "s"}</div></div>
+    <div class="stat"><div class="label">Last 30 days</div><div class="value">${last30}</div><div class="hint">${sent.filter((j) => -daysUntil(j.applied_date) < 7).length} in the last 7 days</div></div>
+    <div class="stat"><div class="label">Best day</div><div class="value">${best ? best[1].length : "—"}</div><div class="hint">${best ? niceDate(best[0]) : "no applications yet"}</div></div>
+    <div class="stat"><div class="label">Interviews</div><div class="value">${interviews}</div><div class="hint">${sent.length ? Math.round((interviews / sent.length) * 100) : 0}% of sent · ${answered} answered</div></div>`;
+
+  $("#activity").innerHTML = `
+    <div class="activity-scroll">
+      <div class="activity-grid" style="--weeks:${weeks}">
+        <div class="activity-months">${months}</div>
+        <div class="activity-days"><span style="grid-row:1">Mon</span><span style="grid-row:3">Wed</span><span style="grid-row:5">Fri</span></div>
+        <div class="activity-cells">${cells}</div>
+      </div>
+    </div>
+    <div class="activity-legend"><span>${sent.length} application${sent.length === 1 ? "" : "s"} since ${niceDate(isoDay(start))}</span>
+      <span class="legend-scale">Less <i class="day l0"></i><i class="day l1"></i><i class="day l2"></i><i class="day l3"></i><i class="day l4"></i> More</span></div>`;
+}
+
 function renderApplied() {
+  renderActivity();
   const list = S.jobs.filter((j) => j.status === "Applied").sort((a, b) => (b.applied_date || "").localeCompare(a.applied_date || ""));
   $("#applied-list").innerHTML = list.length ? list.map((j) => {
     const days = j.applied_date ? -daysUntil(j.applied_date) : null;
@@ -337,7 +406,6 @@ function renderApplied() {
       <div class="card-row">${j.ats_score != null ? `<span class="muted small">ATS match</span> ${atsRing(j, 40)}` : ""}${docsRow(j)}</div>
       <div class="card-actions">
         <button class="btn good" data-move="${j.id}" data-to="Interview">🎤 Got an interview</button>
-        <button class="btn good" data-move="${j.id}" data-to="Offer">🎉 Got an offer</button>
         <button class="btn danger-ghost" data-reject="${j.id}">✗ Rejected</button>
         <button class="btn ghost" data-move="${j.id}" data-to="Applying" title="Back to the Jobs tab">↩ Undo</button>
       </div>
